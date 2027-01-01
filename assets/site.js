@@ -8,7 +8,7 @@ const phone = matchMedia('(max-width: 899px)').matches;
 const weak = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const fmt = v => v.toLocaleString('en-GB');
-const N = phone ? 18000 : 36000;
+const N = phone ? 26000 : 36000;
 
 const BG = { blue: '#62b1f6', green: '#0c4a3a', yellow: '#ffc21c', ink: '#0d0e13', white: '#ffffff', tomato: '#ff5b3a', mint: '#bfe9d3' };
 const panels = [...document.querySelectorAll('.panel')];
@@ -17,6 +17,11 @@ const files = stage && Promise.all(['head-points.bin', 'land.bin'].map(f => fetc
 
 if (!stage) flat(); else files.then(start).catch(flat);
 words();
+
+document.querySelectorAll('.in h2').forEach(h => {
+  const words = h.textContent.trim().split(/ +/);
+  h.replaceChildren(...words.flatMap((t, i) => { const s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i); s.textContent = t; return i ? [' ', s] : [s]; }));
+});
 
 function flat() { root.classList.add('flat'); const s = () => panels.forEach(p => p.querySelector('.in').style.setProperty('--o', 1)); s(); }
 
@@ -75,7 +80,7 @@ async function start([headBuf, landBuf]) {
 
   function place(now) {
     const w = innerWidth, h = stage.height(), [x, y, s] = layout[scene](w, h);
-    stage.place({ x: stage.px(x - w / 2), y: stage.px(h / 2 - y), s: stage.px(s), size: scene === 'fleet' ? parkFleet().dot : (sizeOf[scene] ?? .0108) * (phone ? 1.4 : 1) }, now);
+    stage.place({ x: stage.px(x - w / 2), y: stage.px(h / 2 - y), s: stage.px(s), size: scene === 'fleet' ? parkFleet().dot : (sizeOf[scene] ?? .0122) * (phone ? 1.32 : 1) }, now);
   }
   function enter(name, now) {
     const from = scene; scene = name; root.dataset.now = name;
@@ -231,7 +236,8 @@ async function start([headBuf, landBuf]) {
     } else if (isHead()) { const r = stage.ray(e.clientX, e.clientY), t = -r.ro.dot(r.rd); if (r.ro.clone().addScaledVector(r.rd, t).length() < .48) pop(); }
   };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  function pop() { stage.solidWanted = false; stage.burst(15); setTimeout(() => { stage.solidWanted = isHead(); }, 700); }
+  const OUCH = ['Ow.', 'Again? Really?', 'I felt that one.', 'Fine. Now scroll, the good part is below.']; let pokes = 0;
+  function pop() { $('hint').textContent = OUCH[Math.min(pokes++, 3)]; stage.solidWanted = false; stage.burst(15); setTimeout(() => { stage.solidWanted = isHead(); }, 700); }
 
   /* ---------- hold still ---------- */
   const still = $('still'), setStill = v => { stage.paused = v; still.setAttribute('aria-pressed', v); still.textContent = v ? 'Move again' : 'Hold still'; if (v && !found && scene === 'fleet') reveal(false); };
@@ -246,6 +252,14 @@ async function start([headBuf, landBuf]) {
     const dt = Math.min(.04, (now - last) / 1000), t = now / 1000; last = now;
     scroll(); autoLevels(); autoRow();
     const g = stage.goal, move = stage.paused ? 0 : 1;
+    if (scene === 'hero' && !phone && move) { // scrolling pushes in on the head before it breaks apart
+      const [, y, s] = layout.hero(innerWidth, stage.height()), p = clamp(scrollY / (innerHeight * .7)), k = 1 + p * p * .45;
+      g.s = stage.px(s * k); g.y = stage.px(stage.height() / 2 - y + s * p * p * .1);
+    }
+    if (scene === 'fleet') { // the trucks drive in with their text
+      const [, y] = layout.fleet(innerWidth, stage.height()); g.y = stage.px(stage.height() / 2 - y - current.querySelector('.stick').getBoundingClientRect().top);
+      if (!stage.busy()) stage.at.y = g.y;
+    }
     if (isHead()) { g.ry = mouse[0] * 1.15 * move + hand + (phone ? Math.sin(t * .7) * .35 * move : 0); g.rx = mouse[1] * .4 * move; }
     else if (scene.startsWith('globe')) { if (!globeHeld && !down) spinY += dt * .16 * move; g.ry = spinY; g.rx = globeRx; }
     else if (scene === 'king') { g.ry = t * .5 * move + hand; g.rx = .12; }

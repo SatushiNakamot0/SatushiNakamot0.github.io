@@ -36,6 +36,10 @@ html:not(.js) .panel,.flat .panel{background:var(--bg)}
 .free{z-index:2}
 .js .in{opacity:var(--o,1)}
 
+/* Headings arrive word by word, tied to the scroll */
+.on h2 .w{display:inline-block;transform:translateY(calc((1 - var(--o,1)) * (1.2em + var(--i) * .45em))) rotate(calc((1 - var(--o,1)) * 7deg));transform-origin:0 100%}
+.on .bars p::before{transform:scaleX(var(--o,1));transform-origin:0 50%}
+
 .skip{position:fixed;left:1rem;top:-6rem;z-index:20;background:#0d0e13;color:#fff;padding:.8rem 1.1rem;border-radius:99px}
 .skip:focus{top:1rem}
 .top{position:fixed;inset:0 0 auto;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:calc(.6rem + env(safe-area-inset-top)) var(--gut) .6rem;color:var(--top,#0d0e13);transition:color .5s;font-weight:600;pointer-events:none}
@@ -151,4 +155,4 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   .hero .in p+p{margin-top:.6rem}
 }
 @media (max-height:800px) and (min-width:900px){h2{font-size:clamp(2.25rem,4.1vw,3.9rem)}.side>*+*{margin-top:1rem}body{font-size:1.0625rem}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.on h2 .w,.on .bars p::before{transform:none}*,*::before,*::after{transition:none!important;animation:none!important}}
