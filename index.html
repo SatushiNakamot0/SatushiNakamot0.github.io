@@ -3,189 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Yazid Tahiri Alaoui, data engineering and AI student, ENSA Al Hoceima</title>
-<meta name="description" content="I build things that ship: a live geography game, a maintenance dashboard for 122+ machines, and work on making a neural decoder faster to train. Data engineering and AI student in Al Hoceima, Morocco.">
+<title>Yazid Tahiri Alaoui, data engineering and AI student</title>
+<meta name="description" content="A live geography game, a maintenance dashboard for 122+ machines, and a neural decoder that took too long to train. Data engineering and AI student, looking for a summer 2027 internship.">
 <link rel="canonical" href="https://yazidtahirialaoui.me/">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#15100c">
+<meta name="theme-color" content="#62b1f6">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Yazid Tahiri Alaoui. I build things that ship.">
-<meta property="og:description" content="I build things that ship: a live geography game, a maintenance dashboard for 122+ machines, and work on making a neural decoder faster to train. Data engineering and AI student in Al Hoceima, Morocco.">
+<meta property="og:description" content="A live geography game, a maintenance dashboard for 122+ machines, and a neural decoder that took too long to train. Data engineering and AI student.">
 <meta property="og:url" content="https://yazidtahirialaoui.me/">
 <meta property="og:image" content="https://yazidtahirialaoui.me/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/data/head-points.bin" as="fetch" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add('js')</script>
 <script type="module" src="assets/site.js"></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the story</a>
+<a class="skip" href="#game">Skip to the work</a>
 
 <header class="top">
-  <a class="who" href="#main" translate="no">Yazid Tahiri Alaoui</a>
-  <a href="#write">Write to me</a>
+  <a href="#hero" translate="no">Yazid Tahiri Alaoui</a>
+  <nav aria-label="Main">
+    <button type="button" id="still" aria-pressed="false">Hold still</button>
+    <a href="#game">Work</a>
+    <a href="#write">Write to me</a>
+  </nav>
 </header>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-        <defs>
-          <pattern id="p-off" width="20" height="20" patternUnits="userSpaceOnUse"><rect x="1.5" y="1.5" width="17" height="17" class="off"/></pattern>
-          <pattern id="p-on" width="20" height="20" patternUnits="userSpaceOnUse"><rect x="1.5" y="1.5" width="17" height="17" class="on"/></pattern>
-          <pattern id="p-est" width="20" height="20" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="16" height="16" class="est"/></pattern>
-          <pattern id="p-lamp" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="6.6" class="on"/></pattern>
-        </defs>
-</svg>
+<main>
 
-<main id="main">
-
-<section class="me" aria-labelledby="me-title">
-  <div class="beats">
-    <div class="beat">
-      <h1 id="me-title">I am Yazid. I&nbsp;build things that&nbsp;ship.</h1>
-      <p class="lede">A live geography game. A maintenance dashboard for 122+ machines. A neural decoder that took too long to train. I am a data engineering and AI student in Al Hoceima, Morocco, and I am looking for a summer 2027 internship.</p>
-    </div>
-    <div class="beat">
-      <h2>This is my head, in 1,289,935 triangles.</h2>
-      <p>650,000 of them are hair. <span class="if-3d">Drag it, or move the pointer, and it follows.</span></p>
-    </div>
-  </div>
-  <div class="head-stage"><div class="head" id="head">
-    <img src="assets/head.webp" width="1000" height="1100" alt="A 3D model of Yazid Tahiri Alaoui’s head, with curly dark hair, round glasses and a short beard." fetchpriority="high">
-  </div></div>
-</section>
-
-<section class="game" aria-labelledby="game-title">
-  <h2 id="game-title">EthnicGuesser is a game I built alone, and I run it.</h2>
-  <div class="scrolly wide" id="round"><div class="pin">
-    <figure class="stage">
-      <div class="screen">
-        <div class="cam">
-          <picture><source media="(max-width: 899px)" srcset="assets/game-phone-guess.webp" width="740" height="1080"><img src="assets/game-wide-guess.webp" width="2408" height="1336" alt="A round of EthnicGuesser in progress: a photo of a face, a world map with a red pin on it, and the running score." loading="lazy"></picture>
-          <picture class="answer"><source media="(max-width: 899px)" srcset="assets/game-phone-answer.webp" width="740" height="1080"><img src="assets/game-wide-answer.webp" width="2408" height="1336" alt="The same round after the guess: a dashed line on the map joins the pin to the answer, with the distance in kilometres." loading="lazy"></picture>
-        </div>
+<section class="panel hero" id="hero" data-scene="hero">
+  <h1 class="word" aria-label="Yazid Tahiri Alaoui"><span aria-hidden="true">Y</span><span aria-hidden="true">A</span><span aria-hidden="true">Z</span><span aria-hidden="true">I</span><span aria-hidden="true">D</span></h1>
+  <div class="stick">
+    <img class="fallback" src="assets/head.webp" width="1000" height="1100" alt="A 3D model of Yazid’s head, with curly dark hair, round glasses and a short beard.">
+    <div class="in">
+      <p class="say">I build things that&nbsp;ship.</p>
+      <div>
+        <p>A live geography game, a dashboard for 122+ machines, and a neural decoder that took too long to train. I am a data engineering and AI student, looking for a summer 2027 internship.</p>
+        <p class="if-js hint">That is my own head, in 3D. Poke it.</p>
       </div>
-    </figure>
-    <ol class="steps">
-      <li><h3>You see a face.</h3><p>A photo, and nothing else to go on.</p></li>
-      <li><h3>You drop a pin.</h3><p>Anywhere on the map. A classic match is 27 rounds.</p></li>
-      <li><h3>You see how far off you were.</h3><p>The map draws the line to the answer. Points fall with distance: 5,000 for landing within 15&nbsp;km, almost nothing past 4,000&nbsp;km.</p><p><a class="go" href="https://ethnicguesser.com">Play it at ethnicguesser.com</a></p></li>
-    </ol>
-  </div></div>
-  <div class="facts">
-    <dl>
-      <div><dt>countries in the game</dt><dd>28</dd></div>
-      <div><dt>unique FairFace images in its mapping file</dt><dd>86,744</dd></div>
-      <div><dt>person building and running it</dt><dd>1</dd></div>
-    </dl>
-    <div class="prose">
-      <p>It took an image pipeline in Python, a React front end, a Supabase backend, hosting, DNS and SEO. Every pull request gets an automatic Lighthouse audit. It is free and needs no signup.</p>
-      <p>The faces are not mine. They come from <a href="https://github.com/joojs/fairface">FairFace</a>, a public dataset by Kimmo Kärkkäinen and Jungseock Joo. It labels faces by broad group, not by country, so the game picks the country within the group.</p>
     </div>
   </div>
 </section>
 
-<section class="fleet" aria-labelledby="fleet-title">
-  <h2 id="fleet-title">Machines fail quietly.</h2>
-  <!-- A real screenshot of the dashboard belongs here once its data is blanked out. -->
-  <div class="scrolly wide" id="fleet"><div class="pin">
-    <figure class="stage">
-      <svg class="lamps-wide" viewBox="0 0 420 120" role="img" aria-label="122 lamps, one for each machine. One of them has gone out and is ringed in copper.">
-        <g class="machines"><rect width="420" height="100" fill="url(#p-lamp)"/><rect y="100" width="340" height="20" fill="url(#p-lamp)"/></g>
-        <g class="stopped"><rect x="320" y="80" width="20" height="20" class="ground"/><circle cx="330" cy="90" r="6.6" class="off"/></g>
-        <circle class="found" cx="330" cy="90" r="8.4"/>
-      </svg>
-      <svg class="lamps-tall" viewBox="0 0 280 180" role="img" aria-label="122 lamps, one for each machine. One of them has gone out and is ringed in copper.">
-        <g class="machines"><rect width="280" height="160" fill="url(#p-lamp)"/><rect y="160" width="200" height="20" fill="url(#p-lamp)"/></g>
-        <g class="stopped"><rect x="200" y="100" width="20" height="20" class="ground"/><circle cx="210" cy="110" r="6.6" class="off"/></g>
-        <circle class="found" cx="210" cy="110" r="8.4"/>
-      </svg>
-      <figcaption>One lamp is one machine. This is a drawing, not live data.</figcaption>
-    </figure>
-    <ol class="steps">
-      <li><h3>Here are 122 of them.</h3><p>Vehicles and heavy machinery, spread across several sites.<span class="if-js"> Keep an eye on them while you scroll.</span></p></li>
-      <li><h3>One just stopped.</h3><p>Nothing rang. If you had to look for it, that is the problem.</p></li>
-      <li><h3>So the dashboard points at it.</h3><p>Mechanics type odometer and hour-meter readings into a shared Google Sheet. The dashboard works out the next service for every machine, and pulls out the ones that need someone now.</p><p>It is built to be read standing up, in a workshop, with gloves on. Server hosting costs nothing.</p><p class="evidence">122+ machines. Next.js, TypeScript, Google Sheets API. Code: <span translate="no">Project_Azzdine</span>, a private repository.</p></li>
-    </ol>
-  </div></div>
-</section>
-
-<section class="run" aria-labelledby="run-title">
-  <div class="intro">
-    <h2 id="run-title">Fourteen and a half minutes an epoch. I found out&nbsp;why.</h2>
-    <p>In summer 2026 I was a research intern at the EMI Data Center in Rabat. I worked on a neural decoder, a model that repairs messages damaged on the way. It ran on a single 16&nbsp;GB GPU, and training it was slow.</p>
-  </div>
-  <div class="scrolly" id="hours">
-    <figure class="stage">
-      <svg viewBox="0 0 160 120" role="img" aria-label="48 squares, one for each hour of the planned run. 15 are outlined: the estimate after the fixes is under 15 hours.">
-        <rect width="160" height="120" fill="url(#p-off)"/>
-        <rect id="on-rows" width="160" height="0" fill="url(#p-on)"/>
-        <rect id="on-part" width="0" height="20" fill="url(#p-on)"/>
-        <g class="est-hours"><rect width="160" height="20" fill="url(#p-est)"/><rect y="20" width="140" height="20" fill="url(#p-est)"/></g>
-      </svg>
-      <figcaption>One square is one hour. Outlined squares are an estimate.</figcaption>
-    </figure>
-    <ol class="steps">
-      <li><h3>The plan: close to 48 hours</h3><p>One epoch, a full training pass, took about 14.5&nbsp;minutes. The plan was 200 of them.</p></li>
-      <li><h3>Four bottlenecks</h3>
-        <ul class="found-list">
-          <li>The CPU generated training data one sample at a time.</li>
-          <li>Transfers to the GPU were not using pinned memory.</li>
-          <li>Attention was computed by hand, step by step, with nothing fused.</li>
-          <li>Quantisation sorted whole tensors on every forward pass, to find a quantile.</li>
-        </ul></li>
-      <li><h3 class="est-text">Estimate: under 15 hours</h3><p>Mixed precision, pinned memory, torch.compile and a cached quantile should make it 3 to 5 times faster. They are in the code. Generating data in batches is still to do.</p><p>I have no full run to show for it yet, so it stays an estimate.</p></li>
-    </ol>
-  </div>
-  <div class="after">
-    <h3>Then I tried to make every weight −1, 0 or 1.</h3>
-    <div class="prose">
-      <p>I implemented two training methods for it. <b>Tequila</b> puts the weights that were rounded to zero back to work, as a bias. <b>CAGE</b> corrects the gradient according to how far each weight was rounded.</p>
-      <p>With Tequila on, the model ran out of memory until I turned torch.compile off and cut the batch size, so the estimate above does not cover it. That model is still undertrained and scores below the original.</p>
-      <p class="evidence">PyTorch. About 1.2M parameters, for an LDPC code. Built on the published AECCT code.</p>
+<section class="panel long" id="game" data-scene="globe" data-theme="green">
+  <div class="stick">
+    <div class="in side">
+      <h2>You have seen my face. Now&nbsp;guess where I&nbsp;live.</h2>
+      <p>Spin the globe and drop a pin. That is EthnicGuesser, a game I built alone and run: it shows you a face, you guess the country, and the map tells you how far off you were.</p>
+      <p class="result" id="guess" aria-live="polite"></p>
+      <p class="row"><button type="button" class="btn if-js" id="giveup">I give up</button> <a class="btn line" href="https://ethnicguesser.com">Play the real one</a></p>
     </div>
   </div>
 </section>
 
-<section class="other" aria-labelledby="other-title">
-  <h2 id="other-title">Smaller projects</h2>
-  <dl>
-    <div><dt>MobileNetV2 on a microcontroller</dt><dd>Pruned MobileNetV2 and deployed it on an ESP32-CAM, a board with 520&nbsp;KB of SRAM. TensorFlow, written up in LaTeX.</dd></div>
-    <div><dt><a href="https://github.com/SatushiNakamot0/afd-compiler">A compiler for automata</a></dt><dd>Reads a small language that describes deterministic finite automata, checks it, simulates a word, exports to Graphviz. C, Flex, Bison.</dd></div>
-    <div><dt><a href="https://github.com/SatushiNakamot0/tifinagh_mini_project">Tifinagh character segmentation</a></dt><dd>Cuts scanned handwritten pages into single characters, one folder per letter, ready to train a recogniser. Python, OpenCV.</dd></div>
-    <div><dt>Streaming pipeline</dt><dd>A Kappa architecture: one streaming path, events processed as they arrive. Docker, Kafka, Flink.</dd></div>
-    <div><dt>Join algorithms benchmark</dt><dd>Nested Loop, Sort-Merge and Grace Hash Join, implemented and measured against each other. Python, Oracle PL/SQL.</dd></div>
-    <div><dt>Data mining pipeline</dt><dd>Random Forest with class balancing, and an MLP tuned with GridSearchCV. Python, scikit-learn, Pandas.</dd></div>
-    <div><dt><a href="https://github.com/SatushiNakamot0/projet_C_Syst-me-de-Gestion-des-R-servations-d-H-tel">Hotel reservations in a terminal</a></dt><dd>Reservations and hotel operations behind a text interface. C, ncurses.</dd></div>
-  </dl>
-</section>
-
-<section class="degree" aria-labelledby="degree-title">
-  <h2 id="degree-title">Fourth year of five.</h2>
-  <div class="prose">
-    <p><span lang="fr">Diplôme d’Ingénieur d’État</span> in data engineering and artificial intelligence at ENSA Al Hoceima, <span lang="fr">Université Abdelmalek Essaâdi</span>. Class of 2028.</p>
-    <p>Before that, two years of CPGE MP, mathematics and physics, 2022 to 2024.</p>
-    <p>I led the first machine-learning session of the DatAi Club at ENSA Al Hoceima, and I am president of the school’s Chess Club. I speak Arabic natively, French at C1 and English at B2 to C1.</p>
+<section class="panel free" data-scene="globelow" data-theme="green">
+  <div class="in">
+    <figure class="shot">
+      <picture><source media="(max-width:899px)" srcset="assets/game-phone-answer.webp" width="740" height="1080"><img src="assets/game-wide-answer.webp" width="2408" height="1336" loading="lazy" alt="A finished round of EthnicGuesser: a photo of a face, and a world map where a dashed line joins the player’s pin to the answer, with the distance in kilometres."></picture>
+    </figure>
+    <div class="cols">
+      <h3>One person, the whole stack.</h3>
+      <div>
+        <p>An image pipeline in Python, a React front end, a Supabase backend, hosting, DNS and SEO. Every pull request gets an automatic Lighthouse audit. 28 countries, free, no signup.</p>
+        <p>The faces are not mine. They come from <a href="https://github.com/joojs/fairface">FairFace</a>, a public dataset by Kimmo Kärkkäinen and Jungseock Joo: 86,744 unique images in the game’s mapping file. It labels faces by broad group, not by country, so the game picks the country within the group.</p>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="write" id="write" aria-labelledby="write-title">
-  <div class="write-text">
-    <h2 id="write-title">If you have a run that takes too long, I want to hear about it.</h2>
-    <p>Or an internship for summer 2027, in AI engineering, machine learning or data engineering, in Morocco or abroad. I read everything.</p>
-    <p class="mail"><a href="mailto:yazidalaoui12345@gmail.com" translate="no">yazidalaoui12345<wbr>@gmail.com</a></p>
+<section class="panel long" id="fleet" data-scene="fleet" data-theme="yellow">
+  <div class="stick">
+    <div class="in head-row">
+      <h2>122 machines are running. One&nbsp;just&nbsp;stopped.</h2>
+      <div>
+        <p class="if-js" id="fleet-say" aria-live="polite">A running engine shakes. Find the truck that does not, and click it.</p>
+        <p>I built a maintenance dashboard for a fleet this size. Mechanics type odometer and hour-meter readings into a shared Google Sheet; it works out the next service for every machine and pulls out the ones that need someone now. It is made to be read standing up, in a workshop, with gloves on.</p>
+        <p class="row"><button type="button" class="btn if-js" id="ask">Ask the dashboard</button> <span class="small">122+ real machines. Next.js, TypeScript, Google Sheets API. The trucks here are a drawing.</span></p>
+      </div>
+    </div>
   </div>
-  <div class="head" id="head-end"><img src="assets/head.webp" width="1000" height="1100" alt="" loading="lazy"></div>
+</section>
+<div class="mark" id="mark" hidden aria-hidden="true"></div>
+
+<section class="panel long" id="decoder" data-scene="channel" data-theme="ink">
+  <div class="stick">
+    <div class="in side right">
+      <h2>Every message gets damaged on the&nbsp;way.</h2>
+      <p>So here is my head, sent as a message. Each point is 24 bits, protected by an LDPC code, pushed through a noisy channel, then repaired. Your browser is really doing it.</p>
+      <div class="lab if-js">
+        <div class="seg" role="group" aria-label="What to show">
+          <button type="button" id="raw" aria-pressed="true">As received</button>
+          <button type="button" id="fix" aria-pressed="false">Repaired</button>
+        </div>
+        <label for="noise">Noise on the channel <output id="db" for="noise"></output></label>
+        <input type="range" id="noise" min="0" max="6" step="0.5" value="2">
+        <p class="count" aria-live="polite"><b id="bad">…</b> <span id="bad-of">points in the wrong place</span></p>
+      </div>
+      <p class="small">This is min-sum, a classical decoder. In summer 2026, as a research intern at the EMI Data Center in Rabat, I worked on a neural network that does the same job.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel free" data-scene="channelside" data-theme="ink">
+  <div class="in side right">
+    <h2>It took 14.5 minutes an epoch. I&nbsp;found out&nbsp;why.</h2>
+    <p>One epoch is a full training pass, and the plan was 200 of them on a single 16&nbsp;GB GPU.</p>
+    <div class="bars" role="img" aria-label="Planned run: close to 48 hours. My estimate after the fixes: under 15 hours.">
+      <p style="--w:100%"><span>The plan: close to 48 hours</span></p>
+      <p class="est" style="--w:31.25%"><span>My estimate: under 15 hours</span></p>
+    </div>
+    <ul class="found">
+      <li>The CPU generated training data one sample at a time.</li>
+      <li>Transfers to the GPU were not using pinned memory.</li>
+      <li>Attention was computed by hand, with nothing fused.</li>
+      <li>Quantisation sorted whole tensors on every pass, just to find a quantile.</li>
+    </ul>
+    <p>Mixed precision, pinned memory, torch.compile and a cached quantile are in the code. Batched data generation is still to do. I have no full run to show for it yet, so it stays an estimate.</p>
+  </div>
+</section>
+
+<section class="panel long" id="ternary" data-scene="ternary" data-theme="white">
+  <div class="stick">
+    <div class="in side">
+      <h2>Then I tried to make every weight −1, 0 or&nbsp;1.</h2>
+      <p>Fewer values make a smaller model, and a rougher one. Here it is on my head instead of a network: how many positions may each point choose from?</p>
+      <div class="lab if-js">
+        <label for="levels">Values allowed per axis <output id="lv" for="levels">256</output></label>
+        <input type="range" id="levels" min="0" max="5" step="1" value="0">
+      </div>
+      <p>I implemented two training methods for it. <b>Tequila</b> puts weights that were rounded to zero back to work, as a bias. <b>CAGE</b> corrects the gradient by how far each weight was rounded. That model is still undertrained and scores below the original.</p>
+      <p class="small">PyTorch. About 1.2M parameters. Built on the published AECCT code.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel free" id="small" data-scene="glyph" data-theme="tomato">
+  <div class="in side right">
+    <h2>Smaller things, same head.</h2>
+    <ul class="list">
+      <li data-glyph="chip"><h3>MobileNetV2 on a microcontroller</h3><p>Pruned it and deployed it on an ESP32-CAM, a board with 520&nbsp;KB of SRAM. TensorFlow.</p></li>
+      <li data-glyph="automaton"><h3><a href="https://github.com/SatushiNakamot0/afd-compiler">A compiler for automata</a></h3><p>Checks a description of a finite automaton, simulates a word, exports to Graphviz. C, Flex, Bison.</p></li>
+      <li data-glyph="yaz"><h3><a href="https://github.com/SatushiNakamot0/tifinagh_mini_project">Tifinagh character segmentation</a></h3><p>Cuts scanned handwritten pages into single characters, ready to train a recogniser. Python, OpenCV.</p></li>
+      <li data-glyph="stream"><h3>Streaming pipeline</h3><p>A Kappa architecture: one path, events processed as they arrive. Docker, Kafka, Flink.</p></li>
+      <li data-glyph="join"><h3>Join algorithms benchmark</h3><p>Nested Loop, Sort-Merge and Grace Hash Join, measured against each other. Python, Oracle PL/SQL.</p></li>
+      <li data-glyph="forest"><h3>Data mining pipeline</h3><p>Random Forest with class balancing, and an MLP tuned with GridSearchCV. scikit-learn, Pandas.</p></li>
+      <li data-glyph="prompt"><h3><a href="https://github.com/SatushiNakamot0/projet_C_Syst-me-de-Gestion-des-R-servations-d-H-tel">Hotel reservations in a terminal</a></h3><p>Reservations and hotel operations behind a text interface. C, ncurses.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="panel long" id="degree" data-scene="king" data-theme="mint">
+  <div class="stick">
+    <div class="in side">
+      <h2>Fourth year of five.</h2>
+      <p><span lang="fr">Diplôme d’Ingénieur d’État</span> in data engineering and artificial intelligence at ENSA Al Hoceima, <span lang="fr">Université Abdelmalek Essaâdi</span>. Class of 2028. Before that, two years of CPGE MP, mathematics and physics.</p>
+      <p>I am president of the school’s Chess Club, and I led the first machine-learning session of its DatAi Club.</p>
+      <p>I speak Arabic natively, French at C1 and English at B2 to C1.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel write" id="write" data-scene="end">
+  <h2 class="word" aria-label="Write to me"><span aria-hidden="true">W</span><span aria-hidden="true">R</span><span aria-hidden="true">I</span><span aria-hidden="true">T</span><span aria-hidden="true">E</span></h2>
+  <div class="stick">
+    <div class="in">
+      <p class="say">If you have a run that takes too long, I want to hear about&nbsp;it.</p>
+      <div>
+        <p>Or an internship for summer 2027, in AI engineering, machine learning or data engineering, in Morocco or abroad. I read everything.</p>
+        <p><a class="btn" href="mailto:yazidalaoui12345@gmail.com" translate="no">yazidalaoui12345@gmail.com</a></p>
+        <p class="links"><a href="https://github.com/SatushiNakamot0">GitHub</a> <a href="https://www.linkedin.com/in/yazid-tahiri-alaoui">LinkedIn</a> <span>Al Hoceima, Morocco</span></p>
+      </div>
+    </div>
+  </div>
 </section>
 
 </main>
-
-<footer>
-  <p>Al Hoceima, Morocco</p>
-  <ul>
-    <li><a href="https://github.com/SatushiNakamot0">GitHub</a></li>
-    <li><a href="https://www.linkedin.com/in/yazid-tahiri-alaoui">LinkedIn</a></li>
-  </ul>
-</footer>
 </body>
 </html>

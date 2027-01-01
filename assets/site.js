@@ -1,152 +1,262 @@
-// Everything here is an enhancement. The page is complete without it.
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const small = matchMedia('(max-width: 899px)');
-const pin = matchMedia('(min-width: 900px) and (min-height: 640px)');
-const clamp01 = v => Math.min(1, Math.max(0, v));
-const smooth = t => t * t * (3 - 2 * t);
-const mix = (a, b, t) => a + (b - a) * t;
+// The page reads fine without any of this.
+import { createStage } from './stage.js';
+import * as shapes from './shapes.js';
 
-if (!calm) {
-  document.documentElement.classList.add('js');
-  const scenes = [game(), fleet(), hours()].filter(Boolean);
-  let queued = false;
-  const draw = () => { queued = false; scenes.forEach(s => s.draw()); };
-  const measure = () => { scenes.forEach(s => s.measure()); draw(); };
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
-  addEventListener('resize', measure);
-  document.fonts.ready.then(measure);
-  // Late images can move everything below them.
-  new ResizeObserver(measure).observe(document.body);
-  measure();
+const $ = id => document.getElementById(id), root = document.documentElement;
+const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width: 899px)').matches;
+const weak = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const fmt = v => v.toLocaleString('en-GB');
+const N = phone ? 18000 : 36000;
+
+const BG = { blue: '#62b1f6', green: '#0c4a3a', yellow: '#ffc21c', ink: '#0d0e13', white: '#ffffff', tomato: '#ff5b3a', mint: '#bfe9d3' };
+const panels = [...document.querySelectorAll('.panel')];
+const stage = createStage({ n: N, calm: calmQuery.matches, phone });
+const files = stage && Promise.all(['head-points.bin', 'land.bin'].map(f => fetch(new URL('./data/' + f, import.meta.url)).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); })));
+
+if (!stage) flat(); else files.then(start).catch(flat);
+words();
+
+function flat() { root.classList.add('flat'); const s = () => panels.forEach(p => p.querySelector('.in').style.setProperty('--o', 1)); s(); }
+
+/* Letters that give way to the pointer. The line keeps its full width: what one letter gains, the others lose. */
+function words() {
+  const all = [...document.querySelectorAll('.word')].map(el => ({ el, letters: [...el.children], w: [...el.children].map(() => 100) }));
+  const fit = () => all.forEach(o => { o.letters.forEach(l => l.style.fontStretch = '100%'); o.el.style.fontSize = '100px'; const w = o.letters.reduce((s, l) => s + l.offsetWidth, 0); o.el.style.fontSize = Math.min(100 * (innerWidth * .965) / w, innerHeight * (phone ? .3 : .52)) + 'px'; o.w.fill(100); });
+  document.fonts.load('900 20px "Mona Sans"').then(fit); addEventListener('resize', fit);
+  let px = null;
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') px = e.clientX; }, { passive: true });
+  words.tick = (dt, t, still) => all.forEach(o => {
+    const r = o.el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    const x = px ?? innerWidth * (.5 + .48 * Math.sin(t * .9));
+    const pull = o.letters.map((_, i) => still ? 0 : Math.exp(-(((i + .5) / o.letters.length - x / innerWidth) ** 2) / .035));
+    const mean = pull.reduce((a, b) => a + b, 0) / pull.length;
+    o.letters.forEach((l, i) => { const to = clamp(100 + (pull[i] - mean) * 42, 75, 125), was = o.w[i]; o.w[i] += (to - was) * (1 - Math.exp(-7 * dt)); if (Math.abs(o.w[i] - was) > .02) l.style.fontStretch = o.w[i].toFixed(1) + '%'; });
+  });
 }
 
-/* A scene turns scroll into a position between its steps: 0, 1, 2, with a rest at each one. */
-function scene(id, render, pinned = 0) {
-  const root = document.getElementById(id);
-  if (!root) return null;
-  const steps = [...root.querySelectorAll('.steps > li')];
-  let marks = [], shown = -1, still = false;
-  return {
-    measure() {
-      // On a phone the picture covers the top of the screen, so the reading line sits lower.
-      const line = innerHeight * (small.matches ? 0.76 : 0.55);
-      still = pinned && !small.matches && !pin.matches;
-      if (pinned && pin.matches) {
-        // The picture is pinned for the whole track, so divide the track evenly.
-        const top = root.getBoundingClientRect().top + scrollY, run = root.offsetHeight - innerHeight;
-        marks = Array.from({ length: pinned }, (_, i) => top + run * i / (pinned - 0.5));
-      } else marks = steps.map(s => s.getBoundingClientRect().top + scrollY + s.offsetHeight / 2 - line);
-      shown = -1;
-    },
-    draw() {
-      let at = 0;
-      for (let i = 1; i < marks.length; i++) {
-        const span = (marks[i] - marks[i - 1]) * 0.65;
-        at += clamp01((scrollY - marks[i] + span) / span);
-      }
-      // A wide window too short to pin: show the end state.
-      if (still) at = pinned - 1;
-      if (at === shown) return;
-      shown = at;
-      const now = render(root, at);
-      if (pinned) steps.forEach((s, i) => s.classList.toggle('now', i === now));
-    }
+async function start([headBuf, landBuf]) {
+  root.classList.add('on'); document.body.append(stage.canvas); stage.resize();
+  const head = shapes.head(headBuf, N);
+  const S = { head, channel: head, ternary: head };
+  // Built when first needed, so the first screen does not wait for them
+  const lazy = { globe: () => shapes.globe(new Uint8Array(landBuf), N), king: () => shapes.king(N) };
+  const get = k => S[k] ??= lazy[k]();
+  let scene = '', glyphName = 'chip', hand = 0, mouse = [0, 0], spinY = -1.9, globeRx = .25, globeHeld = false, fleet = null;
+
+  const M = Math.round;
+  // On a phone: the space between the header (or the big word) and the text
+  const gap = (w, max, lift = 0) => {
+    const box = current.querySelector('.in'), word = current.querySelector('.word'), stick = box.parentElement;
+    const big = word && word.firstElementChild, wr = big && big.getBoundingClientRect(), sr = stick.getBoundingClientRect();
+    const top = word ? wr.top - sr.top + wr.height * (1 - lift * .5) : 60, room = box.offsetTop - top - 10, s = Math.min(w * max, room);
+    return [w / 2, top + room / 2, s];
   };
-}
+  const bust = (w, h) => { const s = Math.min(h * .88, w < 1200 ? w * .48 : w); return [w / 2, h - s * .37, s]; };
+  const below = w => { const b = current.querySelector('.in'), ratio = phone ? .76 : .3, top = b.offsetTop + b.offsetHeight + (phone ? 12 : 30), room = innerHeight - top - (phone ? 12 : 36), s = Math.min(w * .93, room / ratio); return [w / 2, top + (phone ? s * ratio : room) / 2, s]; };
+  // Behind running text the cloud drops to a tint of the page
+  const dim = (k, s, bg, keep) => S[k] ??= { ...s, col: s.col.map((v, i) => bg[i % 3] + (v - bg[i % 3]) * keep) };
+  /* Where the cloud sits on each panel: centre x, centre y and height, in pixels */
+  const layout = {
+    hero: (w, h) => phone ? gap(w, 1.05, .5) : bust(w, h),
+    end: (w, h) => phone ? gap(w, 1.05, .5) : bust(w, h),
+    globe: (w, h) => phone ? gap(w, .92) : [w * .735, h * .52, Math.min(h * .84, w * .48)],
+    globelow: (w, h) => phone ? [w * .9, h * .16, w * .9] : [w * .97, h * .9, h * .9],
+    fleet: (w, h) => below(w),
+    channel: (w, h) => phone ? gap(w, 1.1) : [w * .245, h * .53, Math.min(h * .82, w * .46)],
+    channelside: (w, h) => phone ? [w * .5, -h * .2, h * .3] : [w * .25, h * .54, Math.min(h * .72, w * .46)],
+    ternary: (w, h) => phone ? gap(w, 1.1) : [w * .74, h * .53, Math.min(h * .86, w * .52)],
+    glyph: (w, h) => phone ? [w * .5, h * .5, w * .8] : [w * .25, h * .52, Math.min(h * .62, w * .36)],
+    king: (w, h) => phone ? gap(w, 1.1) : [w * .74, h * .53, h * .86]
+  };
+  const sizeOf = { globe: .0068, globelow: .0068, glyph: .0062, king: .0115 };
+  const isHead = () => scene === 'hero' || scene === 'end';
 
-/* The game: a camera over a real round. The whole screen, the face, the pin, then the answer. */
-function game() {
-  // Shots are [centre x, centre y, width], as fractions of the capture.
-  const WIDE = [[.5, .5, 1], [.225, .33, .45], [.675, .30, .65], [.5, .5, 1]];
-  const TALL = [[.5, .33, 1], [.5, .64, 1], [.5, .64, 1]];
-  return scene('round', (root, at) => {
-    const screen = root.querySelector('.screen'), cam = root.querySelector('.cam');
-    const shots = small.matches ? TALL : WIDE, end = shots.length - 1;
-    const i = Math.min(end - 1, Math.floor(at)), t = smooth(at - i);
-    const [cx, cy, cw] = shots[i].map((v, k) => mix(v, shots[i + 1][k], t));
-    const w = screen.clientWidth, h = screen.clientHeight;
-    const imgH = w * (small.matches ? 1080 / 740 : 1336 / 2408);
-    const s = 1 / cw;
-    const x = Math.min(0, Math.max(w - w * s, w / 2 - cx * w * s));
-    const y = Math.min(0, Math.max(h - imgH * s, h / 2 - cy * imgH * s));
-    cam.style.transform = `translate(${x}px,${y}px) scale(${s})`;
-    root.querySelector('.answer').style.opacity = clamp01((at - end + 0.75) / 0.35);
-    return Math.max(0, Math.round(at) - (end - 2));
-  }, 4);
-}
-
-/* The fleet: one lamp goes out, then the dashboard points at it. */
-function fleet() {
-  return scene('fleet', (root, at) => (root.dataset.step = at < 0.5 ? 0 : at < 1.5 ? 1 : 2), 3);
-}
-
-/* The hour grid: 6 rows of 8. The estimate is only ever outlined. */
-function hours() {
-  const rows = document.getElementById('on-rows'), part = document.getElementById('on-part');
-  return scene('hours', (root, at) => {
-    const n = Math.round(mix(48, 0, clamp01((at - 1) / 0.8)));
-    root.classList.toggle('arrived', at > 1.5);
-    rows.setAttribute('height', Math.floor(n / 8) * 20);
-    part.setAttribute('y', Math.floor(n / 8) * 20);
-    part.setAttribute('width', (n % 8) * 20);
-  });
-}
-
-/* The head. It looks at the headline, turns to face you, and comes back at the end. */
-const START = -0.42, END = 0.75;
-const boxes = ['head', 'head-end'].map(id => document.getElementById(id));
-function yawAt(box) {
-  if (box === boxes[0]) {
-    const me = box.closest('section');
-    return mix(START, END, smooth(clamp01(scrollY / Math.max(1, me.offsetHeight - innerHeight))));
+  function place(now) {
+    const w = innerWidth, h = stage.height(), [x, y, s] = layout[scene](w, h);
+    stage.place({ x: stage.px(x - w / 2), y: stage.px(h / 2 - y), s: stage.px(s), size: scene === 'fleet' ? parkFleet().dot : (sizeOf[scene] ?? .0108) * (phone ? 1.4 : 1) }, now);
   }
-  const r = box.getBoundingClientRect();
-  return mix(END, START, smooth(clamp01((innerHeight - r.top) / r.height)));
-}
+  function enter(name, now) {
+    const from = scene; scene = name; root.dataset.now = name;
+    stage.shake = null; stage.solidWanted = isHead(); hand = 0;
+    if (from.startsWith('globe') !== name.startsWith('globe')) stage.pins(null);
+    if (name.startsWith('globe') && guessed) stage.pins(...guessed);
+    place(now);
+    const shape = isHead() ? head : name === 'globelow' ? dim('globelow', get('globe'), [.047, .29, .227], .2) : name === 'globe' ? get('globe') : name.startsWith('channel') ? S.channel : name === 'glyph' ? picture(glyphName) : name === 'fleet' ? parkFleet() : get(name);
+    stage.go(shape, now ? 0 : .9);
+    if (name === 'fleet' && stage.paused) reveal(false);
+    if (name === 'channel' && !channelSeen) { channelSeen = true; if (!stage.paused) setTimeout(() => { if (scene === 'channel' && !touched) show(true); }, 2600); else show(true); }
+  }
+  const picture = k => phone ? dim('p:' + k, S['g:' + k] ??= shapes.glyph(k, N), [1, .357, .227], .16) : S['g:' + k] ??= shapes.glyph(k, N);
 
-const lean = navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
-const desk = matchMedia('(min-width: 900px) and (hover: hover) and (pointer: fine)').matches;
-if (!calm && !lean) {
-  const start = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => {
-    const is3d = on => document.documentElement.classList.toggle('is-3d', on);
-    if (desk) import('./head.js')
-      .then(m => m.mount(boxes, yawAt, { onRetire: () => { is3d(false); frames(); } }))
-      .then(ok => { if (ok) is3d(true); else frames(); })
-      .catch(frames);
-    else frames();
-  });
-  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
-}
+  /* ---------- scroll ---------- */
+  let current = null;
+  const meta = document.querySelector('meta[name=theme-color]');
+  function scroll() {
+    const h = innerHeight; let active = panels[0];
+    for (const p of panels) {
+      const r = p.getBoundingClientRect();
+      if (r.top < h * .55) active = p;
+      const inEl = p.querySelector('.in');
+      const a = p === panels[0] ? 1 : clamp((h * .62 - r.top) / (h * .3)), b = p === panels.at(-1) ? 1 : clamp((r.bottom - h * .42) / (h * .3)), o = Math.min(a, b);
+      if (inEl._o !== o) { inEl._o = o; inEl.style.setProperty('--o', o.toFixed(3)); }
+    }
+    if (active === current) return;
+    const first = !current; current = active;
+    const theme = active.dataset.theme || 'blue';
+    root.style.setProperty('--page', BG[theme]); root.style.background = BG[theme]; meta.content = BG[theme];
+    root.style.setProperty('--top', theme === 'green' || theme === 'ink' ? '#f4f2ee' : '#0d0e13');
+    enter(active.dataset.scene, first && stage.paused);
+    if ($('mark')) $('mark').hidden = active.id !== 'fleet' || !found;
+  }
 
-/* Phones, and desktops without a usable GPU: 16 rendered frames of the same turn. No model, no WebGL. */
-function frames() {
-  const COLS = 4, COUNT = 16, W = 520, H = 572;
-  const sheet = new Image();
-  sheet.src = new URL('./head-turn.webp', import.meta.url).href;
-  sheet.decode().then(() => {
-    const views = boxes.map(box => {
-      const c = document.createElement('canvas');
-      c.width = W; c.height = H; c.setAttribute('aria-hidden', 'true'); c.style.pointerEvents = 'none';
-      return { box, c, g: c.getContext('2d'), f: -1 };
-    });
-    let queued = false;
-    const draw = () => {
-      queued = false;
-      for (const v of views) {
-        const r = v.box.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > innerHeight) continue;
-        const f = Math.round(clamp01((yawAt(v.box) - START) / (END - START)) * (COUNT - 1));
-        if (f === v.f) continue;
-        v.f = f;
-        v.g.clearRect(0, 0, W, H);
-        v.g.drawImage(sheet, (f % COLS) * W, Math.floor(f / COLS) * H, W, H, 0, 0, W, H);
-        // Keep the sharper still for the resting pose.
-        v.c.style.visibility = f ? 'visible' : 'hidden';
-        if (!v.c.parentNode) v.box.append(v.c);
-        v.box.classList.toggle('live', f > 0);
-      }
-    };
-    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
-    draw();
-  }).catch(() => { /* the still image stays */ });
+  /* ---------- the guess ---------- */
+  const HOME = [35.25, -3.94]; let guessed = null;
+  const km = (a, b) => { const r = Math.PI / 180, s = Math.sin((b[0] - a[0]) * r / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(s)); };
+  function guess(where) {
+    const pts = [], col = [], dot = (ll, c, r0) => { const q = shapes.onSphere(...ll, .512); for (let i = 0; i < 90; i++) { const a = i * 2.4, r = r0 * Math.sqrt(i / 90); pts.push([q[0] + Math.cos(a) * r, q[1] + Math.sin(a) * r, q[2] + .004]); col.push(c); } };
+    const gold = [1, .76, .11], red = [1, .36, .23];
+    let d = null;
+    if (where) {
+      d = km(where, HOME); dot(where, red, .02);
+      const a = shapes.onSphere(...where, 1), b = shapes.onSphere(...HOME, 1), th = Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1));
+      if (th > .03) for (let i = 2; i < 79; i++) { const t = i / 80, u = Math.sin((1 - t) * th) / Math.sin(th), v = Math.sin(t * th) / Math.sin(th), r = .512 + Math.sin(t * Math.PI) * .05 * th; pts.push([0, 1, 2].map(k => (a[k] * u + b[k] * v) * r)); col.push(red); }
+    }
+    dot(HOME, gold, .026); guessed = [pts, col]; stage.pins(pts, col);
+    const mid = where ? [(where[0] + HOME[0]) / 2, where[1] + (((HOME[1] - where[1] + 540) % 360) - 180) * .6] : HOME;
+    const to = -mid[1] * Math.PI / 180; spinY = to + Math.round((stage.at.ry - to) / 6.28318) * 6.28318; globeRx = clamp(mid[0] * Math.PI / 180, -.5, .7); globeHeld = true;
+    $('guess').textContent = d === null ? 'Al Hoceima, on the Mediterranean coast of Morocco.' : d < 150 ? `${fmt(M(d))} km off. That is basically my street: Al Hoceima, Morocco.` : `${fmt(M(d))} km off. I live in Al Hoceima, on the Mediterranean coast of Morocco.`;
+    $('giveup').hidden = true; place();
+  }
+  $('giveup').onclick = () => guess(null);
+  function hitGlobe(x, y) {
+    const { ro, rd } = stage.ray(x, y), b = ro.dot(rd), c = ro.lengthSq() - .25, q = b * b - c; if (q < 0) return null;
+    const p = ro.clone().addScaledVector(rd, -b - Math.sqrt(q)).multiplyScalar(2);
+    return [Math.asin(clamp(p.y, -1, 1)) * 57.29578, Math.atan2(p.x, p.z) * 57.29578];
+  }
+
+  /* ---------- the fleet ---------- */
+  const DEAD = phone ? 70 : 77; let found = false, since = 0, misses = 0;
+  function parkFleet() {
+    const cols = phone ? 12 : 18, key = cols + 'x';
+    if (!fleet || fleet.key !== key) { fleet = shapes.fleet(N, cols, 1 / cols, phone ? .82 : .74); fleet.key = key; }
+    stage.shake = { owner: fleet.owner, dead: DEAD, amp: 1 / cols * .035 };
+    if (!since) since = performance.now();
+    return fleet;
+  }
+  function reveal(byHand) {
+    if (found) return; found = true;
+    const f = fleet || parkFleet(), col = f.col.slice();
+    for (let i = 0; i < N; i++) if (f.owner[i] === DEAD) { col[i * 3] = .9; col[i * 3 + 1] = .12; col[i * 3 + 2] = .08; }
+    fleet = { ...f, col }; if (scene === 'fleet') { stage.go(fleet); stage.shake = { owner: fleet.owner, dead: DEAD, amp: 1 / (phone ? 12 : 18) * .035 }; $('mark').hidden = false; }
+    $('fleet-say').textContent = byHand ? `Found it, in ${M((performance.now() - since) / 1000)} seconds. Now do that every morning. The dashboard does it at once.` : 'That one. Nobody had to look for it.';
+    $('ask').hidden = true;
+  }
+  $('ask').onclick = () => reveal(false);
+
+  /* ---------- the channel ---------- */
+  let worker = null, busy = false, next = null, res = null, repaired = false, channelSeen = false, touched = false;
+  const lo = [0, 1, 2].map(a => { let m = 9; for (let i = a; i < N * 3; i += 3) m = Math.min(m, head.pos[i]); return m; });
+  const hi = [0, 1, 2].map(a => { let m = -9; for (let i = a; i < N * 3; i += 3) m = Math.max(m, head.pos[i]); return m; });
+  const sent = new Uint8Array(N * 3); for (let i = 0; i < N * 3; i++) sent[i] = M((head.pos[i] + .5) * 255);
+  const lab = document.querySelector('#decoder .lab');
+  const dbNow = () => 6 - +$('noise').value;
+  function ask() { const db = dbNow(); $('db').textContent = `${db} dB signal`; if (busy) { next = db; return; } busy = true; lab.classList.add('busy'); worker.postMessage({ db }); }
+  function paintChannel() {
+    if (!res) return;
+    const bytes = repaired ? res.fixed : res.raw, pos = new Float32Array(N * 3), col = head.col.slice(), nor = head.nor.slice();
+    for (let j = 0; j < N * 3; j += 3) {
+      const bad = bytes[j] !== sent[j] || bytes[j + 1] !== sent[j + 1] || bytes[j + 2] !== sent[j + 2];
+      for (let a = 0; a < 3; a++) pos[j + a] = bytes[j + a] / 255 - .5;
+      if (bad) { col[j] = 1; col[j + 1] = .36; col[j + 2] = .24; nor[j] = nor[j + 1] = nor[j + 2] = 0; }
+      else for (let a = 0; a < 3; a++) col[j + a] = col[j + a] * .9 + .1;
+    }
+    S.channel = { pos, col, nor };
+    $('bad').textContent = fmt(repaired ? res.fixedWrong : res.rawWrong); $('bad-of').textContent = `of ${fmt(N)} points in the wrong place`;
+    if (scene.startsWith('channel')) stage.go(S.channel);
+  }
+  function show(fixed) { repaired = fixed; $('raw').setAttribute('aria-pressed', !fixed); $('fix').setAttribute('aria-pressed', fixed); paintChannel(); }
+  try {
+    worker = new Worker(new URL('./channel-worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }) => { busy = false; lab.classList.remove('busy'); res = data; paintChannel(); if (next !== null) { next = null; ask(); } };
+    worker.onerror = () => { document.querySelector('#decoder .lab').hidden = true; };
+    worker.postMessage({ bytes: sent }); ask();
+  } catch { document.querySelector('#decoder .lab').hidden = true; }
+  $('noise').oninput = () => { touched = true; ask(); };
+  $('raw').onclick = () => { touched = true; show(false); }; $('fix').onclick = () => { touched = true; show(true); };
+
+  /* ---------- three values ---------- */
+  const LEVELS = [256, 32, 16, 8, 5, 3]; let levelTouched = false;
+  function quantise(n) {
+    const pos = new Float32Array(N * 3);
+    for (let i = 0; i < N * 3; i++) { const a = i % 3, w = hi[a] - lo[a], q = lo[a] + M((head.pos[i] - lo[a]) / w * (n - 1)) / (n - 1) * w; pos[i] = n > 32 ? head.pos[i] : q + (head.pos[i] - q) * (n === 3 ? .3 : .22); }
+    S.ternary = { pos, col: head.col, nor: head.nor }; if (scene === 'ternary') stage.go(S.ternary);
+    $('lv').textContent = n === 3 ? '3: −1, 0, 1' : n;
+  }
+  $('levels').oninput = e => { levelTouched = true; quantise(LEVELS[+e.target.value]); };
+  const ternaryPanel = $('ternary');
+  const autoLevels = () => { // until someone takes the slider, scrolling moves it
+    if (levelTouched || scene !== 'ternary') return;
+    const r = ternaryPanel.getBoundingClientRect(), k = M(clamp(-r.top / (r.height - innerHeight) * 1.25) * 5);
+    if (+$('levels').value !== k) { $('levels').value = k; quantise(LEVELS[k]); }
+  };
+
+  /* ---------- small projects ---------- */
+  const rows = [...document.querySelectorAll('[data-glyph]')];
+  const pick = li => { if (li.classList.contains('on')) return; rows.forEach(r => r.classList.toggle('on', r === li)); glyphName = li.dataset.glyph; if (scene === 'glyph') stage.go(picture(glyphName), .5); };
+  pick(rows[0]);
+  let hovering = false;
+  rows.forEach(li => { li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && performance.now() - lastScroll > 200) { hovering = true; pick(li); } }); li.addEventListener('pointerleave', () => hovering = false); li.addEventListener('focusin', () => pick(li)); });
+  const autoRow = () => { if (scene !== 'glyph' || hovering) return; let best = rows[0], d = 1e9; for (const r of rows) { const b = r.getBoundingClientRect(), q = Math.abs(b.top + b.height / 2 - innerHeight * .5); if (q < d) { d = q; best = r; } } pick(best); };
+
+  /* ---------- hands ---------- */
+  const text = 'a,button,input,label,p,h2,h3,li,img';
+  let down = null, lastScroll = 0;
+  addEventListener('pointerdown', e => { if (!e.target.closest(text)) down = { x: e.clientX, y: e.clientY, far: false, hand, spinY, globeRx }; });
+  addEventListener('pointermove', e => {
+    mouse = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5];
+    if (down) {
+      const dx = e.clientX - down.x, dy = e.clientY - down.y; if (Math.hypot(dx, dy) > 7) down.far = true;
+      if (down.far && scene === 'globe') { spinY = down.spinY + dx / 190; if (e.pointerType === 'mouse') globeRx = clamp(down.globeRx + dy / 260, -.9, .9); globeHeld = true; } else if (down.far) hand = down.hand + dx / 170;
+    } else if (e.pointerType === 'mouse') stage.wind(e.clientX, e.clientY, e.movementX, e.movementY);
+  }, { passive: true });
+  const up = e => {
+    const d = down; down = null; if (!d || d.far || e.type === 'pointercancel') return;
+    if (scene === 'globe') { const ll = hitGlobe(e.clientX, e.clientY); if (ll) guess(ll); }
+    else if (scene === 'fleet' && fleet && !found) {
+      let best = -1, dist = 1e9; fleet.centres.forEach((c, i) => { const p = stage.project(...c), q = Math.hypot(p[0] - e.clientX, p[1] - e.clientY); if (q < dist) { dist = q; best = i; } });
+      if (dist > innerWidth * (phone ? .07 : .04)) return;
+      if (best === DEAD) reveal(true); else $('fleet-say').textContent = ['That one is running. Keep looking.', 'Still running. Look for the one that sits still.', 'Not that one either. This is why there is a dashboard.'][Math.min(2, misses++)];
+    } else if (isHead()) { const r = stage.ray(e.clientX, e.clientY), t = -r.ro.dot(r.rd); if (r.ro.clone().addScaledVector(r.rd, t).length() < .48) pop(); }
+  };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  function pop() { stage.solidWanted = false; stage.burst(15); setTimeout(() => { stage.solidWanted = isHead(); }, 700); }
+
+  /* ---------- hold still ---------- */
+  const still = $('still'), setStill = v => { stage.paused = v; still.setAttribute('aria-pressed', v); still.textContent = v ? 'Move again' : 'Hold still'; if (v && !found && scene === 'fleet') reveal(false); };
+  still.onclick = () => setStill(!stage.paused); setStill(calmQuery.matches); calmQuery.addEventListener('change', e => setStill(e.matches));
+
+  /* ---------- run ---------- */
+  addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+  addEventListener('resize', () => { stage.resize(); place(); });
+  let last = performance.now();
+  const loop = now => {
+    if (stage.dead) return;
+    const dt = Math.min(.04, (now - last) / 1000), t = now / 1000; last = now;
+    scroll(); autoLevels(); autoRow();
+    const g = stage.goal, move = stage.paused ? 0 : 1;
+    if (isHead()) { g.ry = mouse[0] * 1.15 * move + hand + (phone ? Math.sin(t * .7) * .35 * move : 0); g.rx = mouse[1] * .4 * move; }
+    else if (scene.startsWith('globe')) { if (!globeHeld && !down) spinY += dt * .16 * move; g.ry = spinY; g.rx = globeRx; }
+    else if (scene === 'king') { g.ry = t * .5 * move + hand; g.rx = .12; }
+    else if (scene === 'fleet') { g.ry = 0; g.rx = 0; }
+    else if (scene === 'glyph') { g.ry = (.35 * Math.sin(t * .6) + mouse[0] * .5) * move + hand; g.rx = mouse[1] * .3 * move; }
+    else { g.ry = (scene === 'ternary' ? -.35 : .35) + (Math.sin(t * .5) * .22 + mouse[0] * .6) * move + hand; g.rx = mouse[1] * .25 * move; }
+    stage.frame(dt, t); words.tick(dt, t, stage.paused);
+    if (scene === 'fleet' && found && fleet) { const [x, y] = stage.project(...fleet.centres[DEAD]); $('mark').style.translate = `${x}px ${y}px`; }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  // 16 MB of real head, after everything else, where there is a GPU and a connection for it
+  if (!phone && !weak) (window.requestIdleCallback || setTimeout)(() => stage.loadModel().catch(() => {}));
 }
