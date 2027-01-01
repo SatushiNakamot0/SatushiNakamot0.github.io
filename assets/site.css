@@ -152,8 +152,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   .after .in>.small{font-size:1rem}
   .after .in>*+*{margin-top:1.2rem}
   .hero .in>div{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem 1rem}
-  .hero .in>div p{margin:0}.hero .in>div p:first-child{flex:1 0 100%}
-  #hint{flex:1 1 7rem;line-height:1.25}
+  .hero .in>div p{margin:0}.hero .in>div p{flex:1 0 100%}
+  .hero .row{flex-wrap:nowrap;gap:.6rem}.hero .row .btn{padding-inline:clamp(.7rem,3.6vw,1.1rem);font-size:clamp(.875rem,4vw,1.0625rem);white-space:nowrap}
+  .cv-top{display:none!important}
+  .write .in p+p{margin-top:.7rem}
   .top nav a[href="#game"]{display:none}
   .stick{padding:4.5rem var(--gut) calc(1.25rem + env(safe-area-inset-bottom))}
   .side{width:100%;margin-block:auto 0}
