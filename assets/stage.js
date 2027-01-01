@@ -76,23 +76,28 @@ export function createStage({ n, calm, phone }) {
   api.wind = (x, y, dx, dy) => { const s = Math.min(1, Math.hypot(dx, dy) / 40); if (s > .04) wind = { x, y, dx: dx / H * VH / at.s, dy: -dy / H * VH / at.s, s }; };
 
   /* The real head */
-  let model = null, solid = 0; const melt = { value: 1 }, cell = { value: 1 }, tall = { value: 1 };
-  api.loadModel = async () => {
+  let model = null, solid = 0; const melt = { value: 1 }, foot = { value: phone ? .17 : 0 };
+  // The size of the full model. The phone copy has fewer strands of hair, so it must not measure itself.
+  const BOX = new Box3(new Vector3(-.241878, 0, -.190292), new Vector3(.237369, .707215, .333331));
+  api.loadModel = async file => {
     if (software) return;
     const pm = new PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .5; pm.dispose();
     const key = new DirectionalLight(0xfff0e0, 2.1), fill = new DirectionalLight(0xffffff, .9); key.position.set(-2, 1.8, 3); fill.position.set(3, 1, 1); scene.add(key, fill);
-    const { scene: m } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL('./yazid-head-hair-v3.glb', import.meta.url).href);
-    const b = new Box3().setFromObject(m), size = b.getSize(new Vector3()), mid = b.getCenter(new Vector3());
+    const { scene: m } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL(file, import.meta.url).href);
+    m.updateMatrixWorld(true); const b = BOX, size = b.getSize(new Vector3()), mid = b.getCenter(new Vector3());
     m.scale.setScalar(1 / size.y); m.position.copy(mid).multiplyScalar(-1 / size.y);
     m.traverse(o => {
       if (!o.isMesh) return;
-      o.frustumCulled = false; cell.value = 110 * o.scale.x / size.y; tall.value = o.scale.x / size.y;
+      o.frustumCulled = false;
+      const e = o.matrixWorld.elements, k = e[5] / size.y, cell = { value: 110 * k }, tall = { value: k }, base = { value: (e[13] - b.min.y) / size.y };
       o.material.onBeforeCompile = s => {
-        s.uniforms.uMelt = melt; s.uniforms.uCell = cell; s.uniforms.uTall = tall;
+        s.uniforms.uMelt = melt; s.uniforms.uCell = cell; s.uniforms.uTall = tall; s.uniforms.uBase = base; s.uniforms.uFoot = foot;
         s.vertexShader = 'varying vec3 vMelt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMelt = position;');
-        s.fragmentShader = 'varying vec3 vMelt; uniform float uMelt, uCell, uTall;\n' + s.fragmentShader.replace('void main() {', `void main() {
+        s.fragmentShader = 'varying vec3 vMelt; uniform float uMelt, uCell, uTall, uBase, uFoot;\n' + s.fragmentShader.replace('void main() {', `void main() {
           vec3 q = floor(vMelt * uCell); float h = fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-          if (uMelt > .001 && h * .45 + clamp(vMelt.y * uTall, 0., 1.) * .55 < uMelt) discard;`);
+          float up = clamp(vMelt.y * uTall + uBase, 0., 1.);
+          if (uMelt > .001 && h * .45 + up * .55 < uMelt) discard;
+          if (up < uFoot * h) discard;`);
       };
     });
     m.visible = false; group.add(m);

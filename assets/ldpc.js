@@ -45,14 +45,21 @@ const read = (bit, out, w) => {
   for (let c = 0; c < 3; c++) { let v = 0; for (let b = 0; b < 8; b++) v = v << 1 | bit(info[c * 8 + b]); out[w * 3 + c] = v; }
 };
 
-export function transmit(words, z, count, db) {
-  const sigma = Math.sqrt(1 / (2 * (K / N) * 10 ** (db / 10)));
-  const raw = new Uint8Array(count * 3), fixed = new Uint8Array(count * 3);
-  const y = new Float32Array(N), sum = new Float32Array(N), msg = new Float32Array(E);
+const spread = db => Math.sqrt(1 / (2 * (K / N) * 10 ** (db / 10)));
+
+// What arrives, read bit by bit with no repair
+export function receive(words, z, count, db) {
+  const sigma = spread(db), raw = new Uint8Array(count * 3);
+  for (let w = 0; w < count; w++) { const o = w * N; read(i => (words[o + i] ? -1 : 1) + sigma * z[o + i] < 0 ? 1 : 0, raw, w); }
+  return raw;
+}
+
+export function repair(words, z, count, db) {
+  const sigma = spread(db), fixed = new Uint8Array(count * 3);
+  const sum = new Float32Array(N), msg = new Float32Array(E);
   for (let w = 0; w < count; w++) {
     const o = w * N;
-    for (let i = 0; i < N; i++) sum[i] = y[i] = (words[o + i] ? -1 : 1) + sigma * z[o + i];
-    read(i => y[i] < 0 ? 1 : 0, raw, w);
+    for (let i = 0; i < N; i++) sum[i] = (words[o + i] ? -1 : 1) + sigma * z[o + i];
     msg.fill(0);
     for (let it = 0; it < 8; it++) {
       let ok = true;
@@ -78,7 +85,7 @@ export function transmit(words, z, count, db) {
     }
     read(i => sum[i] < 0 ? 1 : 0, fixed, w);
   }
-  return { raw, fixed };
+  return fixed;
 }
 
 export const wrong = (a, b, count) => {

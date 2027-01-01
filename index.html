@@ -26,7 +26,8 @@
 <header class="top">
   <a href="#hero" translate="no">Yazid Tahiri Alaoui</a>
   <nav aria-label="Main">
-    <button type="button" id="still" aria-pressed="false">Hold still</button>
+    <button type="button" id="sound" class="if-js" aria-pressed="false" aria-label="Sound"><svg class="spk" viewBox="0 0 24 20" width="24" height="20" aria-hidden="true"><path d="M1 6.5h4.2L11 2v16l-5.8-4.5H1z"/><path class="wave" d="M14.5 6.5q3 3.5 0 7M18 3.5q5.5 6.5 0 13"/><path class="mute" d="m15 7 6 6m0-6-6 6"/></svg><span class="lbl">Sound</span></button>
+    <button type="button" id="still" aria-pressed="false" aria-label="Hold still"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="pause" d="M3 2h3.4v12H3zM9.6 2H13v12H9.6z"/><path class="play" d="M3.5 1.5 14 8 3.5 14.5z"/></svg><span class="lbl">Hold still</span></button>
     <a href="#game">Work</a>
     <a href="#write">Write to me</a>
   </nav>
@@ -43,6 +44,7 @@
       <div>
         <p>A live geography game, a dashboard for 122+ machines, and a neural decoder that took too long to train. I am a data engineering and AI student, looking for a summer 2027 internship.</p>
         <p class="if-js hint" id="hint" aria-live="polite">That is my own head, in 3D. Poke it.</p>
+        <p class="if-js" id="invite"><button type="button" class="btn slim">Turn the sound on</button></p>
       </div>
     </div>
   </div>
@@ -80,8 +82,8 @@
       <h2>122 machines are running. One&nbsp;just&nbsp;stopped.</h2>
       <div>
         <p class="if-js" id="fleet-say" aria-live="polite">A running engine shakes. Find the truck that does not, and click it.</p>
-        <p>I built a maintenance dashboard for a fleet this size. Mechanics type odometer and hour-meter readings into a shared Google Sheet; it works out the next service for every machine and pulls out the ones that need someone now. It is made to be read standing up, in a workshop, with gloves on.</p>
-        <p class="row"><button type="button" class="btn if-js" id="ask">Ask the dashboard</button> <span class="small">122+ real machines. Next.js, TypeScript, Google Sheets API. The trucks here are a drawing.</span></p>
+        <p class="more">I built a maintenance dashboard for a fleet this size. Mechanics type odometer and hour-meter readings into a shared Google Sheet; it works out the next service for every machine and pulls out the ones that need someone now. It is made to be read standing up, in a workshop, with gloves on.</p>
+        <p class="row"><button type="button" class="btn if-js" id="ask">Ask the dashboard</button> <span class="small more">122+ real machines. Next.js, TypeScript, Google Sheets API. The trucks here are a drawing.</span></p>
       </div>
     </div>
   </div>
@@ -92,7 +94,7 @@
   <div class="stick">
     <div class="in side right">
       <h2>Every message gets damaged on the&nbsp;way.</h2>
-      <p>So here is my head, sent as a message. Each point is 24 bits, protected by an LDPC code, pushed through a noisy channel, then repaired. Your browser is really doing it.</p>
+      <p>So here is my head, sent through a noisy channel and then repaired. Your browser is really doing it.</p>
       <div class="lab if-js">
         <div class="seg" role="group" aria-label="What to show">
           <button type="button" id="raw" aria-pressed="true">As received</button>
@@ -102,7 +104,7 @@
         <input type="range" id="noise" min="0" max="6" step="0.5" value="2">
         <p class="count" aria-live="polite"><b id="bad">…</b> <span id="bad-of">points in the wrong place</span></p>
       </div>
-      <p class="small">This is min-sum, a classical decoder. In summer 2026, as a research intern at the EMI Data Center in Rabat, I worked on a neural network that does the same job.</p>
+      <p class="more">Each point is a 24-bit message, protected by an LDPC code. The repair is min-sum, a classical decoder. In summer 2026, as a research intern at the EMI Data Center in Rabat, I worked on a neural network that does the same job.</p>
     </div>
   </div>
 </section>
@@ -134,8 +136,8 @@
         <label for="levels">Values allowed per axis <output id="lv" for="levels">256</output></label>
         <input type="range" id="levels" min="0" max="5" step="1" value="0">
       </div>
-      <p>I implemented two training methods for it. <b>Tequila</b> puts weights that were rounded to zero back to work, as a bias. <b>CAGE</b> corrects the gradient by how far each weight was rounded. That model is still undertrained and scores below the original.</p>
-      <p class="small">PyTorch. About 1.2M parameters. Built on the published AECCT code.</p>
+      <p class="more">I implemented two training methods for it. <b>Tequila</b> puts weights that were rounded to zero back to work, as a bias. <b>CAGE</b> corrects the gradient by how far each weight was rounded. That model is still undertrained and scores below the original.</p>
+      <p class="small more">PyTorch. About 1.2M parameters. Built on the published AECCT code.</p>
     </div>
   </div>
 </section>
