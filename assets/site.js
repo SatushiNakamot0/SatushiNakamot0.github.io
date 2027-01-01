@@ -64,11 +64,14 @@ async function start([headBuf, landBuf]) {
   // On a phone: the space between the header (or the big word) and the text
   const gap = (w, max, lift = 0) => {
     const box = current.querySelector('.in'), word = current.querySelector('.word'), stick = box.parentElement;
-    const big = word && word.firstElementChild, wr = big && big.getBoundingClientRect(), sr = stick.getBoundingClientRect();
-    const top = word ? wr.top - sr.top + wr.height * (1 - lift * .5) : 60, room = box.offsetTop - top - 10, s = Math.min(w * max, room);
+    // Measured from the layout at rest, never from where things are mid-scroll: this also runs while the section slides in
+    const big = word && word.firstElementChild;
+    const top = word ? parseFloat(getComputedStyle(word).top) + big.getBoundingClientRect().top - word.getBoundingClientRect().top + big.offsetHeight * (1 - lift * .5) : 60, room = box.offsetTop - top - 10, s = Math.min(w * max, room);
     return [w / 2, top + room / 2, s];
   };
-  const bust = (w, h) => { const s = Math.min(h * .88, w < 1200 ? w * .48 : w); return [w / 2, h - s * .37, s]; };
+  // The whole face stays on screen: the chin sits this far below the middle of the model
+  const CHIN = .39;
+  const bust = (w, h) => { const s = Math.min(h * .74, w < 1200 ? w * .48 : w); return [w / 2, h * .91 - s * CHIN, s]; };
   const below = w => { const b = current.querySelector('.in'), ratio = phone ? .76 : .3, top = b.offsetTop + b.offsetHeight + (phone ? 12 : 30), room = b.parentElement.clientHeight - top - (phone ? 12 : 36), s = Math.min(w * .93, room / ratio); return [w / 2, top + (phone ? s * ratio : room) / 2, s]; };
   // Behind running text the cloud drops to a tint of the page
   const dim = (k, s, bg, keep) => S[k] ??= { ...s, col: s.col.map((v, i) => bg[i % 3] + (v - bg[i % 3]) * keep) };
@@ -306,8 +309,8 @@ async function start([headBuf, landBuf]) {
     scroll(); autoLevels(); autoRow();
     const g = stage.goal, move = stage.paused ? 0 : 1;
     if (scene === 'hero' && !phone && move) { // scrolling pushes in on the head before it breaks apart
-      const [, y, s] = layout.hero(innerWidth, stage.height()), p = clamp(scrollY / (innerHeight * .7)), k = 1 + p * p * .45;
-      g.s = stage.px(s * k); g.y = stage.px(stage.height() / 2 - y + s * p * p * .1);
+      const [, y, s] = layout.hero(innerWidth, stage.height()), p = clamp(scrollY / (innerHeight * .7)), k = 1 + p * p * .2;
+      g.s = stage.px(s * k); g.y = stage.px(stage.height() / 2 - y + s * (k - 1) * CHIN);
     }
     if (scene === 'fleet') { // the trucks drive in with their text
       const [, y] = layout.fleet(innerWidth, stage.height()); g.y = stage.px(stage.height() / 2 - y - current.querySelector('.stick').getBoundingClientRect().top);

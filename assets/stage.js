@@ -76,7 +76,7 @@ export function createStage({ n, calm, phone }) {
   api.wind = (x, y, dx, dy) => { const s = Math.min(1, Math.hypot(dx, dy) / 40); if (s > .04) wind = { x, y, dx: dx / H * VH / at.s, dy: -dy / H * VH / at.s, s }; };
 
   /* The real head */
-  let model = null, solid = 0; const melt = { value: 1 }, foot = { value: phone ? .17 : 0 };
+  let model = null, solid = 0; const melt = { value: 1 }, foot = { value: phone ? .17 : .11 };
   // The size of the full model. The phone copy has fewer strands of hair, so it must not measure itself.
   const BOX = new Box3(new Vector3(-.241878, 0, -.190292), new Vector3(.237369, .707215, .333331));
   api.loadModel = async file => {
